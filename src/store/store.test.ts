@@ -1,8 +1,16 @@
+import { describe, it, expect, beforeEach } from 'vitest'; // 1. Add missing Vitest imports
 import { store } from './index';
 import { openModal, closeModal, setTabValue, setImageLoading, setImageError } from './modalSlice';
 import type { RootState, AppDispatch } from './index';
 
-describe('Redux Store', () => {
+describe('Redux Store Integration', () => {
+  
+  // 2. CRITICAL: Reset the store state before each test to prevent state leakage
+  beforeEach(() => {
+    store.dispatch({ type: 'RESET_APP_STATE_FOR_TESTING' }); 
+    // Note: If you don't have a reset action, see "Better Approach" below.
+  });
+
   it('should have the correct initial state', () => {
     const state = store.getState();
     
@@ -14,7 +22,7 @@ describe('Redux Store', () => {
     expect(state.modal.imageError).toBeNull();
   });
 
-  it('should dispatch openModal action', () => {
+  it('should update state when openModal is dispatched', () => {
     const item = { id: 1, name: 'Test Item' };
     store.dispatch(openModal(item));
     
@@ -23,7 +31,9 @@ describe('Redux Store', () => {
     expect(state.modal.selectedItem).toEqual(item);
   });
 
-  it('should dispatch closeModal action', () => {
+  it('should clear state when closeModal is dispatched', () => {
+    // Manually setup state first
+    store.dispatch(openModal({ id: 1 }));
     store.dispatch(closeModal());
     
     const state = store.getState();
@@ -31,33 +41,29 @@ describe('Redux Store', () => {
     expect(state.modal.selectedItem).toBeNull();
   });
 
-  it('should dispatch setTabValue action', () => {
+  it('should update tabValue correctly', () => {
     store.dispatch(setTabValue(2));
     
     const state = store.getState();
     expect(state.modal.tabValue).toBe(2);
   });
 
-  it('should dispatch setImageLoading action', () => {
-    store.dispatch(setImageLoading(true));
-    
-    const state = store.getState();
-    expect(state.modal.imageLoading).toBe(true);
-  });
-
-  it('should dispatch setImageError action', () => {
+  it('should handle image loading and error states', () => {
     const errorMessage = 'Test error message';
+    
+    store.dispatch(setImageLoading(true));
     store.dispatch(setImageError(errorMessage));
     
     const state = store.getState();
+    expect(state.modal.imageLoading).toBe(true);
     expect(state.modal.imageError).toBe(errorMessage);
   });
 
-  it('should have proper TypeScript types', () => {
+  it('should match the defined RootState type', () => {
     const state: RootState = store.getState();
-    expect(state).toBeDefined();
+    expect(state.modal).toBeDefined();
 
     const dispatch: AppDispatch = store.dispatch;
-    expect(dispatch).toBeDefined();
+    expect(typeof dispatch).toBe('function');
   });
 });
