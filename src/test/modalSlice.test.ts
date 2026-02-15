@@ -5,7 +5,7 @@ import modalReducer, { // Ensure default import for reducer
   setTabValue,
   setImageLoading,
   setImageError,
-} from './modalSlice';
+} from '../store/modalSlice';
 
 // 1. Defined Interfaces to match your slice logic
 interface Item {

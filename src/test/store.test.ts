@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'; // 1. Add missing Vitest imports
-import { store } from './index';
-import { openModal, closeModal, setTabValue, setImageLoading, setImageError } from './modalSlice';
-import type { RootState, AppDispatch } from './index';
+import { store } from '../store/index';
+import { openModal, closeModal, setTabValue, setImageLoading, setImageError } from '../store/modalSlice';
+import type { RootState, AppDispatch } from '../store/index';
 
 describe('Redux Store Integration', () => {
   
